@@ -2,6 +2,8 @@ package il.ac.tau.cs.software1.bigram;
 
 import java.io.IOException;
 import java.util.Locale;
+import java.io.BufferedReader;
+import java.io.FileReader;
 
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
@@ -79,8 +81,37 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+        int count = 0;
+        String[] vocabulary = new String[MAX_VOCABULARY_SIZE];
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName));
+        String line;
+
+        while ((count < MAX_VOCABULARY_SIZE) && (line = bufferedReader.readLine()) != null) {
+            String trimmedLine = line.trim();
+            if (trimmedLine.isEmpty()) {
+                continue;
+            }
+            String[] tokens = trimmedLine.split("\\s+");
+            for (String token : tokens) {
+                String normalizedWord = normalizeWord(token);
+                if (normalizedWord != null && findIndex(vocabulary, normalizedWord) == ELEMENT_NOT_FOUND) {
+                    vocabulary[count] = normalizedWord;
+                    count++;
+                    if (count == MAX_VOCABULARY_SIZE) {
+                        break;
+                    }
+                }
+            }
+        }   
+        bufferedReader.close();
+        if (count < MAX_VOCABULARY_SIZE) {
+            String[] result = new String[count];
+            System.arraycopy(vocabulary, 0, result, 0, count);
+            return result;
+        }
+        else {
+            return vocabulary;
+        }
     }
 
     /*
@@ -88,8 +119,29 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        int[][] counts = new int[vocabulary.length][vocabulary.length];
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName));
+        String line;    
+        while ((line = bufferedReader.readLine()) != null) {
+            String trimmedLine = line.trim();
+            if (trimmedLine.isEmpty()) {
+                continue;
+            }
+            String[] tokens = trimmedLine.split("\\s+");
+            for (int i = 0; i < tokens.length - 1; i++) {
+                String word1 = normalizeWord(tokens[i]);
+                String word2 = normalizeWord(tokens[i + 1]);
+                if (word1 != null && word2 != null) {
+                    int index1 = findIndex(vocabulary, word1);
+                    int index2 = findIndex(vocabulary, word2);
+                    if (index1 != ELEMENT_NOT_FOUND && index2 != ELEMENT_NOT_FOUND) {
+                        counts[index1][index2]++;
+                    }
+                }
+            }
+        }
+        bufferedReader.close();
+        return counts;
     }
 
     /*
