@@ -2,6 +2,10 @@ package il.ac.tau.cs.software1.bigram;
 
 import java.io.IOException;
 import java.util.Locale;
+
+import javax.net.ssl.TrustManager;
+import javax.swing.plaf.TreeUI;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -207,8 +211,21 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if (sentence.isEmpty()) {
+            return true;
+        }
+        String[] tokens = sentence.split(" ");
+        if (tokens.length == 1) {
+            return getWordIndex(tokens[0]) != ELEMENT_NOT_FOUND;
+        }
+        else {
+            for (int i = 0; i < tokens.length - 1; i++) {
+                if (getBigramCount(tokens[i], tokens[i+1]) == 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
